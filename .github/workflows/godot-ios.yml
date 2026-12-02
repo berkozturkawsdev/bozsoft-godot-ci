@@ -464,6 +464,19 @@ jobs:
       # =========================================================
       # 10. Import Godot project
       # =========================================================
+      - name: Install Unity Ads SDK
+        if: ${{ hashFiles('ios/plugins/unity_ads/install_sdk.py') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_dir=ios/plugins/unity_ads
+          python3 "$plugin_dir/install_sdk.py" --destination "$plugin_dir"
+          for asset in UnityAds.gdip GodotUnityAds.debug.xcframework/Info.plist GodotUnityAds.release.xcframework/Info.plist UnityAds.xcframework/Info.plist omsdk-v1.js omid-session-client-v1.js UnityAdsPrivacy.bundle/PrivacyInfo.xcprivacy; do
+            if [ ! -f "$plugin_dir/$asset" ]; then
+              echo "ERROR: Missing Unity Ads export dependency: $plugin_dir/$asset"
+              exit 1
+            fi
+          done
       - name: Import Godot project
         run: |
           "$GODOT_APP/Contents/MacOS/Godot" \
